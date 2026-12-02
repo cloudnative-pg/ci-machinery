@@ -30,7 +30,7 @@ instead of copying them into its own repository.
 
 ```yaml
 # renovate: datasource=github-tags depName=go-task/task versioning=semver
-version: 3.54.0
+version: 3.55.0
 
 includes:
   olm: https://github.com/cloudnative-pg/ci-machinery.git//taskfiles/taskfile.olm.yaml?ref=main
