@@ -1,0 +1,51 @@
+# renovate: datasource=github-tags depName=go-task/task versioning=semver
+version: 3.54.0
+
+
+vars:
+  # renovate: datasource=docker depName=golang versioning=docker
+  GOLANG_IMAGE_VERSION: 1.27.4@sha256:6c84d962396dfb090cedb41e7ec9e9f979888641bb159a317a2bcb11c4f99bd5
+  # renovate: datasource=go depName=github.com/google/go-licenses/v2
+  GO_LICENSES_VERSION: v2.0.1
+
+tasks:
+  go-licenses:
+    desc: Collect the licenses of a Go project's dependencies
+    summary: |
+      Runs `go-licenses save` against all the packages of the Go project,
+      exporting the license files (and the source code of the
+      dependencies whose license requires it) to OUTPUT_DIR.
+
+      Configurable vars:
+        EXTRA_ARGS  Additional raw arguments appended to
+                     `go-licenses save` command (e.g.
+                     --ignore=example.com/internal).
+                     Default: ""
+        OUTPUT_DIR  Directory the licenses are exported to. Its content
+                     is replaced on each run. Default: "licenses"
+        WORKDIR     Directory where the task is executed. It must hold
+                     the project's go.mod.
+                     Default: {{ .USER_WORKING_DIR }}
+    vars:
+      EXTRA_ARGS: '{{ .EXTRA_ARGS | default "" }}'
+      OUTPUT_DIR: '{{ .OUTPUT_DIR | default "licenses" }}'
+    dir: '{{ .WORKDIR | default .USER_WORKING_DIR }}'
+    preconditions:
+      - sh: 'test -f go.mod'
+        msg: "WORKDIR '{{ .WORKDIR | default .USER_WORKING_DIR }}' does not contain a go.mod"
+      - sh: |
+          case {{ .EXTRA_ARGS | shellQuote }} in
+            *--save_path*) exit 1 ;;
+          esac
+        msg: "EXTRA_ARGS must not set --save_path"
+    cmds:
+      - mkdir -p '{{ .OUTPUT_DIR }}'
+      - >
+        dagger --progress plain core container
+        from --address golang:{{ .GOLANG_IMAGE_VERSION }}
+        with-workdir --path /src
+        with-directory --source ./ --path ./
+        with-exec
+        --args=sh --args=-c
+        --args={{ printf "go run github.com/google/go-licenses/v2@%s save ./... --save_path=/licenses %s" .GO_LICENSES_VERSION .EXTRA_ARGS | replace "\"" "\"\"" | printf "\"%s\"" | shellQuote }}
+        directory --path /licenses export --path {{ .OUTPUT_DIR | shellQuote }} --wipe
