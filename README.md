@@ -36,6 +36,7 @@ includes:
   olm: https://github.com/cloudnative-pg/ci-machinery.git//taskfiles/taskfile.olm.yaml?ref=main
   infra: https://github.com/cloudnative-pg/ci-machinery.git//taskfiles/taskfile.infra.yaml?ref=main
   renovate: https://github.com/cloudnative-pg/ci-machinery.git//taskfiles/taskfile.renovate.yaml?ref=main
+  utils: https://github.com/cloudnative-pg/ci-machinery.git//taskfiles/taskfile.utils.yaml?ref=main
 ```
 
 The included tasks are then available under their namespace, e.g.
