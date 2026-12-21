@@ -3,7 +3,7 @@ version: 3.55.0
 
 vars:
   # renovate: datasource=docker depName=renovate/renovate versioning=docker
-  RENOVATE_IMAGE_VERSION: 45.39.1@sha256:5e7453bef0817962fcd2043a2f7a898bd21c182974b1f079708df7b01ad69141
+  RENOVATE_IMAGE_VERSION: 45.45.3@sha256:87939d14a09bd12fb0ce508e7ec9dfe8b69c4be417cf356ae94440b22edbf720
 
 tasks:
   validate:
