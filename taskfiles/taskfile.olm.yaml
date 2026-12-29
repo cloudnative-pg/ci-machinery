@@ -14,7 +14,7 @@ vars:
   # renovate: datasource=docker depName=mikefarah/yq versioning=docker
   YQ_IMAGE_VERSION: 4.55.1@sha256:fa87b3ad7c976c0bed64906caf15d7038da29b47d70259a613aa7694de6dc71b
   # renovate: datasource=docker depName=alpine/kubectl versioning=docker
-  KUBECTL_VERSION: 1.38.0@sha256:e76e68c8b9f3423f08ac5b601bccf1b15c7e1cc9e02bab147ac3fb064d7f4569
+  KUBECTL_VERSION: 1.38.0@sha256:3aadfa9152cc8d7aa76b75aa6104f4ee182b07013209d04a1b292aac83b65a5b
   # renovate: datasource=git-refs depName=https://github.com/redhat-openshift-ecosystem/community-operators-pipeline.git versioning=git currentValue=ci/latest
   OPP_SCRIPT_SHA: "06c8c50c3e7f60e155595ccc66764aa526e674fc"
   REGISTRY_CA_VOLUME: '{{ .REGISTRY_CA_VOLUME | default "cnpg-registry-tls" }}'
