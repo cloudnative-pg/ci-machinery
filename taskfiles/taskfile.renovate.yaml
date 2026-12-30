@@ -23,7 +23,7 @@ tasks:
         msg: "CONFIG_FILE '{{ .CONFIG_FILE }}' does not exist"
     cmds:
       - >
-        dagger --progress plain core container
+        dagger --progress plain -m core api call container
         from --address renovate/renovate:{{ .RENOVATE_IMAGE_VERSION }}
         with-mounted-file --path /config/renovate.json --source {{ .CONFIG_FILE | shellQuote }}
         with-workdir --path /config
