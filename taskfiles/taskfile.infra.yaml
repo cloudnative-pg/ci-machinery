@@ -48,7 +48,7 @@ vars:
     wget -qO /usr/local/bin/kind https://github.com/kubernetes-sigs/kind/releases/download/{{ .KIND_VERSION }}/kind-linux-\${ARCH};
     chmod +x /usr/local/bin/kind
   KIND_TOOLBOX: >-
-    dagger core container from --address={{ .ALPINE_IMAGE }}
+    dagger -m core api call container from --address={{ .ALPINE_IMAGE }}
     with-exec --args="apk","add","--no-cache","docker-cli"
     with-exec --args="sh","-c","{{ .KIND_INSTALL_SCRIPT }}"
     with-unix-socket --path=/var/run/docker.sock --source={{ .DOCKER_SOCKET }}
@@ -143,13 +143,13 @@ tasks:
       Dagger does not use this engine automatically. Point the Dagger
       CLI to it by setting, in the environment that runs the pipelines:
 
-        _EXPERIMENTAL_DAGGER_RUNNER_HOST=docker-container://{{ .DAGGER_ENGINE }}
+        DAGGER_ENGINE=container://{{ .DAGGER_ENGINE }}
     run: once
     deps:
       - setup-docker-network
     vars:
       # renovate: datasource=github-tags depName=dagger/dagger versioning=semver
-      DAGGER_ENGINE_VERSION: v0.21.12
+      DAGGER_ENGINE_VERSION: v1.0.0
     cmds:
       - >
         docker run -d -v /var/lib/dagger
@@ -183,7 +183,7 @@ tasks:
       REGISTRY_DIR: /etc/containerd/certs.d/{{ .REGISTRY_NAME }}:{{ .REGISTRY_INTERNAL_PORT }}
       NODES: '{{ .NODES | default 1 }}'
     env:
-      _EXPERIMENTAL_DAGGER_RUNNER_HOST: container://{{ .DAGGER_ENGINE }}
+      DAGGER_ENGINE: container://{{ .DAGGER_ENGINE }}
     preconditions:
       - sh: test "{{ .NODES }}" -ge 1 2>/dev/null
         msg: "NODES must be an integer >= 1, got '{{ .NODES }}'"
@@ -253,7 +253,7 @@ tasks:
       CLUSTER_NAME: '{{ .CLUSTER_NAME | default (printf "cnpg-%s" .K8S_VERSION) }}'
       INTERNAL: '{{ .INTERNAL | default "false" }}'
     env:
-      _EXPERIMENTAL_DAGGER_RUNNER_HOST: container://{{ .DAGGER_ENGINE }}
+      DAGGER_ENGINE: container://{{ .DAGGER_ENGINE }}
     requires:
       vars:
         - name: KUBECONFIG_PATH
@@ -353,12 +353,12 @@ tasks:
           release={{ .CNPG_RELEASE | shellQuote }}
           {{ .CNPG_MANIFEST_SCRIPT }}
       KUBECTL_TOOLBOX: >-
-        dagger --progress plain core container
+        dagger --progress plain -m core api call container
         from --address {{ .KUBECTL_IMAGE }}
         with-mounted-file --path /root/.kube/config --source {{ .KUBECONFIG_PATH | shellQuote }}
         with-env-variable --name=CACHE_BUSTER --value="$(date)"
     env:
-      _EXPERIMENTAL_DAGGER_RUNNER_HOST: container://{{ .DAGGER_ENGINE }}
+      DAGGER_ENGINE: container://{{ .DAGGER_ENGINE }}
     requires:
       vars:
         - name: KUBECONFIG_PATH
@@ -402,12 +402,12 @@ tasks:
           release={{ .CNPG_RELEASE | shellQuote }}
           {{ .CNPG_MANIFEST_SCRIPT }}
       KUBECTL_TOOLBOX: >-
-        dagger --progress plain core container
+        dagger --progress plain -m core api call container
         from --address {{ .KUBECTL_IMAGE }}
         with-mounted-file --path /root/.kube/config --source {{ .KUBECONFIG_PATH | shellQuote }}
         with-env-variable --name=CACHE_BUSTER --value="$(date)"
     env:
-      _EXPERIMENTAL_DAGGER_RUNNER_HOST: container://{{ .DAGGER_ENGINE }}
+      DAGGER_ENGINE: container://{{ .DAGGER_ENGINE }}
     requires:
       vars:
         - name: KUBECONFIG_PATH
@@ -450,7 +450,7 @@ tasks:
       K8S_VERSION: '{{ regexReplaceAll "^v([0-9.]+).*" .KIND_NODE_TAG "$1" }}'
       CLUSTER_NAME: '{{ .CLUSTER_NAME | default (printf "cnpg-%s" .K8S_VERSION) }}'
     env:
-      _EXPERIMENTAL_DAGGER_RUNNER_HOST: container://{{ .DAGGER_ENGINE }}
+      DAGGER_ENGINE: container://{{ .DAGGER_ENGINE }}
     cmds:
       - >
         {{ .KIND_TOOLBOX }}

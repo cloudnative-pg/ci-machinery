@@ -83,7 +83,7 @@ tasks:
       VERSION: '{{ .VERSION | default .GIT_TAG_VERSION }}'
       VERSION_ARG: '{{ if .VERSION }}--version={{ .VERSION | shellQuote }}{{ end }}'
     env:
-      _EXPERIMENTAL_DAGGER_RUNNER_HOST: docker-container://{{ .DAGGER_ENGINE }}
+      DAGGER_ENGINE: container://{{ .DAGGER_ENGINE }}
     requires:
       vars:
         - name: PACKAGE_NAME
@@ -108,7 +108,7 @@ tasks:
       # metadata, so bundle.Dockerfile and annotations.yaml miss it.
       # See https://github.com/operator-framework/operator-sdk/issues/7144
       - >
-        dagger --progress plain core container
+        dagger --progress plain -m core api call container
         from --address quay.io/operator-framework/operator-sdk:{{ .OPERATOR_SDK_IMAGE_VERSION }}
         with-workdir --path /src
         with-directory --source ./ --path ./
@@ -191,7 +191,7 @@ tasks:
     vars:
       EXTRA_ARGS: '{{ .EXTRA_ARGS | default "" }}'
     env:
-      _EXPERIMENTAL_DAGGER_RUNNER_HOST: docker-container://{{ .DAGGER_ENGINE }}
+      DAGGER_ENGINE: container://{{ .DAGGER_ENGINE }}
     requires:
       vars:
         - name: BUNDLE_IMAGE
@@ -204,7 +204,7 @@ tasks:
         msg: "EXTRA_ARGS must not set --alpha-select-external or --image-builder"
     cmds:
       - >
-        dagger --progress plain core container
+        dagger --progress plain -m core api call container
         from --address quay.io/operator-framework/operator-sdk:{{ .OPERATOR_SDK_IMAGE_VERSION }}
         {{ .RHEL_CA_TRUST_STEP }}
         with-exec
@@ -236,7 +236,7 @@ tasks:
     vars:
       EXTRA_ARGS: '{{ .EXTRA_ARGS | default "" }}'
     env:
-      _EXPERIMENTAL_DAGGER_RUNNER_HOST: docker-container://{{ .DAGGER_ENGINE }}
+      DAGGER_ENGINE: container://{{ .DAGGER_ENGINE }}
     requires:
       vars:
         - name: BUNDLE_IMAGE
@@ -253,7 +253,7 @@ tasks:
         msg: "EXTRA_ARGS must not set --kubeconfig"
     cmds:
       - >
-        dagger --progress plain core container
+        dagger --progress plain -m core api call container
         from --address quay.io/operator-framework/operator-sdk:{{ .OPERATOR_SDK_IMAGE_VERSION }}
         {{ .RHEL_CA_TRUST_STEP }}
         with-mounted-file --path /kubeconfig --source {{ .KUBECONFIG_PATH | shellQuote }}
@@ -474,7 +474,7 @@ tasks:
     vars:
       EXTRA_ARGS: '{{ .EXTRA_ARGS | default "" }}'
     env:
-      _EXPERIMENTAL_DAGGER_RUNNER_HOST: docker-container://{{ .DAGGER_ENGINE }}
+      DAGGER_ENGINE: container://{{ .DAGGER_ENGINE }}
     requires:
       vars:
         - name: KUBECONFIG_PATH
@@ -484,7 +484,7 @@ tasks:
         msg: "KUBECONFIG_PATH '{{ .KUBECONFIG_PATH }}' does not exist"
     cmds:
       - >
-        dagger --progress plain core container
+        dagger --progress plain -m core api call container
         from --address quay.io/operator-framework/operator-sdk:{{ .OPERATOR_SDK_IMAGE_VERSION }}
         with-mounted-file --path /root/.kube/config --source {{ .KUBECONFIG_PATH | shellQuote }}
         with-env-variable --name=CACHE_BUSTER --value="$(date)"
@@ -494,7 +494,7 @@ tasks:
         stdout
     status:
       - >
-        dagger --progress plain core container
+        dagger --progress plain -m core api call container
         from --address quay.io/operator-framework/operator-sdk:{{ .OPERATOR_SDK_IMAGE_VERSION }}
         with-mounted-file --path /root/.kube/config --source {{ .KUBECONFIG_PATH | shellQuote }}
         with-env-variable --name=CACHE_BUSTER --value="$(date)"
@@ -524,7 +524,7 @@ tasks:
         operator-sdk olm status >/dev/null 2>&1 ||
         { echo OLM is not installed, nothing to do; exit 0; };
     env:
-      _EXPERIMENTAL_DAGGER_RUNNER_HOST: docker-container://{{ .DAGGER_ENGINE }}
+      DAGGER_ENGINE: container://{{ .DAGGER_ENGINE }}
     requires:
       vars:
         - name: KUBECONFIG_PATH
@@ -534,7 +534,7 @@ tasks:
         msg: "KUBECONFIG_PATH '{{ .KUBECONFIG_PATH }}' does not exist"
     cmds:
       - >
-        dagger --progress plain core container
+        dagger --progress plain -m core api call container
         from --address quay.io/operator-framework/operator-sdk:{{ .OPERATOR_SDK_IMAGE_VERSION }}
         with-mounted-file --path /root/.kube/config --source {{ .KUBECONFIG_PATH | shellQuote }}
         with-env-variable --name=CACHE_BUSTER --value="$(date)"
@@ -569,7 +569,7 @@ tasks:
           Bundles:
             - Image: {{ .BUNDLE_IMAGE }}
     env:
-      _EXPERIMENTAL_DAGGER_RUNNER_HOST: docker-container://{{ .DAGGER_ENGINE }}
+      DAGGER_ENGINE: container://{{ .DAGGER_ENGINE }}
     requires:
       vars:
         - name: BUNDLE_IMAGE
@@ -578,7 +578,7 @@ tasks:
     run: when_changed
     cmds:
       - >
-        dagger --progress plain core container
+        dagger --progress plain -m core api call container
         from --address {{ .OPM_IMAGE }}
         with-new-file --path /etc/containers/policy.json
         --contents='{"default": [{"type": "insecureAcceptAnything"}]}'
@@ -661,7 +661,7 @@ tasks:
           sourceNamespace: {{ .NAMESPACE }}
           installPlanApproval: Automatic
     env:
-      _EXPERIMENTAL_DAGGER_RUNNER_HOST: docker-container://{{ .DAGGER_ENGINE }}
+      DAGGER_ENGINE: container://{{ .DAGGER_ENGINE }}
     requires:
       vars:
         - name: CATALOG_IMAGE
@@ -673,7 +673,7 @@ tasks:
         msg: "KUBECONFIG_PATH '{{ .KUBECONFIG_PATH }}' does not exist"
     cmds:
       - >
-        dagger --progress plain core container
+        dagger --progress plain -m core api call container
         from --address alpine/kubectl:{{ .KUBECTL_VERSION }}
         with-new-file --path /root/.kube/config --contents="$(cat {{ .KUBECONFIG_PATH | shellQuote }})"
         with-new-file --path /manifests/catalog-source.yaml --contents={{ .CATALOG_SOURCE | shellQuote }}
@@ -683,7 +683,7 @@ tasks:
         sync
       # Wait for the CSV to get healthy
       - >
-        dagger --progress plain core container
+        dagger --progress plain -m core api call container
         from --address alpine/kubectl:{{ .KUBECTL_VERSION }}
         with-new-file --path /root/.kube/config --contents="$(cat {{ .KUBECONFIG_PATH | shellQuote }})"
         with-env-variable --name=CACHEBUSTER --value="$(date)"
@@ -705,7 +705,7 @@ tasks:
       TIMEOUT: '{{ .TIMEOUT | default "1m" }}'
       OPERATOR_LABEL: operators.coreos.com/{{ .PACKAGE_NAME }}.{{ .NAMESPACE }}
     env:
-      _EXPERIMENTAL_DAGGER_RUNNER_HOST: docker-container://{{ .DAGGER_ENGINE }}
+      DAGGER_ENGINE: container://{{ .DAGGER_ENGINE }}
     requires:
       vars:
         - name: PACKAGE_NAME
@@ -716,7 +716,7 @@ tasks:
         msg: "KUBECONFIG_PATH '{{ .KUBECONFIG_PATH }}' does not exist"
     cmds:
       - >
-        dagger --progress plain core container
+        dagger --progress plain -m core api call container
         from --address alpine/kubectl:{{ .KUBECTL_VERSION }}
         with-new-file --path /root/.kube/config --contents="$(cat {{ .KUBECONFIG_PATH | shellQuote }})"
         with-env-variable --name=CACHEBUSTER --value="$(date)"
@@ -797,7 +797,7 @@ tasks:
         .metadata.annotations["olm.skipRange"] = "<{{ .VERSION }}" |
         .metadata.annotations["olm.skipRange"] style="single"
     env:
-      _EXPERIMENTAL_DAGGER_RUNNER_HOST: docker-container://{{ .DAGGER_ENGINE }}
+      DAGGER_ENGINE: container://{{ .DAGGER_ENGINE }}
     requires:
       vars:
         - name: OPERATOR_NAME
@@ -826,7 +826,7 @@ tasks:
       - task: infra:setup-dagger-engine
         if: 'test {{ .COMPUTE_UPGRADE_EDGES }} = true && test -n {{ .PREVIOUS_VERSION }}'
       - cmd: >
-          dagger --progress plain core container
+          dagger --progress plain -m core api call container
           from --address mikefarah/yq:{{ .YQ_IMAGE_VERSION }}
           with-user --name root
           with-directory --path /manifests --source {{ .MANIFESTS_DIR | shellQuote }}
@@ -877,7 +877,7 @@ tasks:
         gh pr create --repo "$PR_REPO" --base "$PR_BASE" --head "$PR_HEAD" \
           --title "$PR_TITLE" --body-file /pr/body.md
     env:
-      _EXPERIMENTAL_DAGGER_RUNNER_HOST: docker-container://{{ .DAGGER_ENGINE }}
+      DAGGER_ENGINE: container://{{ .DAGGER_ENGINE }}
     requires:
       vars:
         - name: OPERATOR_NAME
@@ -913,7 +913,7 @@ tasks:
         -c credential.helper={{ .GIT_CREDENTIAL_HELPER | shellQuote }}
         push {{ .FORK_REPO_URL | shellQuote }} {{ .BRANCH | shellQuote }}
       - >
-        dagger --progress plain core container
+        dagger --progress plain -m core api call container
         from --address {{ .ALPINE_IMAGE }}
         with-mounted-file --path /pr/template.md --source {{ .PR_TEMPLATE | shellQuote }}
         with-new-file --path /pr/open.sh --contents={{ .PR_SCRIPT | shellQuote }}
